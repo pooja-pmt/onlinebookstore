@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Folio — Online Bookstore</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════════ -->
+<nav class="navbar">
+  <a class="brand" onclick="loadHome()" style="cursor:pointer">
+    📖 <span>Folio</span>
+  </a>
+
+  <div class="nav-links">
+    <a onclick="loadHome()" style="cursor:pointer">
+      <span class="nav-text">Browse</span>
+    </a>
+    <a onclick="loadCart()" style="cursor:pointer">
+      <div class="cart-badge">
+        🛒 <span class="nav-text">Cart</span>
+        <span class="count" id="cart-count">0</span>
+      </div>
+    </a>
+
+    <div class="nav-auth">
+      <button id="nav-login-btn"  class="btn-nav outline" onclick="openAuthModal('login')">Sign In</button>
+      <button id="nav-signup-btn" class="btn-nav filled"  onclick="openAuthModal('signup')">Sign Up</button>
+      <div id="nav-user-info" style="display:none;align-items:center;gap:.75rem">
+        <span style="color:var(--cream-dark);font-size:.9rem">👤 <span id="nav-username-label"></span></span>
+        <button class="btn-nav outline" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     PAGE: HOME
+══════════════════════════════════════════ -->
+<div id="page-home" class="page">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-inner">
+      <h1>Your Next Great Read Awaits</h1>
+      <p>Discover thousands of books across every genre. From timeless classics to cutting-edge tech.</p>
+      <div class="search-bar">
+        <input id="search-input" type="text" placeholder="Search by title or author…">
+        <button id="search-btn">Search</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Genre Filter -->
+  <div id="genre-bar" class="genre-bar"></div>
+
+  <!-- Book Grid -->
+  <section class="section">
+    <h2 class="section-title">Our Collection</h2>
+    <div id="books-grid" class="books-grid"></div>
+  </section>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: BOOK DETAIL
+══════════════════════════════════════════ -->
+<div id="page-detail" class="page">
+  <div id="detail-container"></div>
+  <div id="reviews-section" class="reviews-section"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: CART
+══════════════════════════════════════════ -->
+<div id="page-cart" class="page">
+  <div class="section" style="padding-bottom:0">
+    <h2 class="section-title">Shopping Cart</h2>
+  </div>
+
+  <div class="cart-layout">
+    <!-- Items -->
+    <div>
+      <div id="cart-items"></div>
+    </div>
+
+    <!-- Summary -->
+    <div>
+      <div class="order-summary">
+        <h3>Order Summary</h3>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span style="color:var(--amber)">Free</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span class="summary-total" id="cart-total">$0.00</span>
+        </div>
+        <button id="checkout-btn" class="btn btn-primary" style="width:100%;margin-top:1.25rem"
+                onclick="checkout()">
+          Place Order →
+        </button>
+        <button class="btn btn-outline" style="width:100%;margin-top:.75rem"
+                onclick="loadHome()">
+          Continue Shopping
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: CONFIRMATION
+══════════════════════════════════════════ -->
+<div id="page-confirmation" class="page">
+  <div class="section">
+    <div class="confirmation">
+      <div class="check-icon">✅</div>
+      <h2>Order Confirmed!</h2>
+      <p>Thank you for your purchase. Your books are on their way!</p>
+      <div class="order-id">Order <span id="confirm-order-id">#—</span></div>
+      <p style="font-size:1rem;font-weight:700;color:var(--amber)">Total: <span id="confirm-total">$0.00</span></p>
+      <p style="margin-top:.75rem;font-size:.9rem;color:var(--text-muted)">
+        A confirmation will be sent to your email address.
+      </p>
+      <button class="btn btn-primary" style="margin-top:2rem" onclick="loadHome()">
+        Continue Shopping
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     AUTH MODAL
+══════════════════════════════════════════ -->
+<div id="auth-modal" class="modal-overlay" data-mode="login" onclick="if(event.target===this)closeAuthModal()">
+  <div class="modal" style="position:relative">
+    <span class="modal-close" onclick="closeAuthModal()">✕</span>
+    <h2 id="auth-modal-title">Sign In</h2>
+
+    <div class="form-group">
+      <label>Username</label>
+      <input id="auth-username" type="text" placeholder="Enter username"
+             onkeydown="if(event.key==='Enter')submitAuth()">
+    </div>
+
+    <div id="auth-email-group" class="form-group" style="display:none">
+      <label>Email</label>
+      <input id="auth-email" type="email" placeholder="Enter email"
+             onkeydown="if(event.key==='Enter')submitAuth()">
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <input id="auth-password" type="password" placeholder="Enter password"
+             onkeydown="if(event.key==='Enter')submitAuth()">
+    </div>
+
+    <p id="auth-error" class="form-error"></p>
+
+    <button id="auth-submit-btn" class="btn btn-primary" style="width:100%"
+            onclick="submitAuth()">Sign In</button>
+
+    <div class="modal-footer">
+      <span id="auth-switch-text">
+        Don't have an account? <a onclick="switchAuthMode('signup')">Sign up</a>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TOAST
+══════════════════════════════════════════ -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<footer>
+  <p>© 2025 Folio Bookstore · Built with Java Spring &amp; ❤️ · 
+  <a href="/h2-console" target="_blank">DB Console</a></p>
+</footer>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
